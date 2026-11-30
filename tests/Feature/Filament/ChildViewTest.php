@@ -140,8 +140,8 @@ class ChildViewTest extends TestCase
 
         Livewire::test(ViewChild::class, ['record' => $inside->getKey()])->assertSuccessful();
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
-        Livewire::test(ViewChild::class, ['record' => $outside->getKey()]);
+        Livewire::test(ViewChild::class, ['record' => $outside->getKey()])
+            ->assertNotFound();
     }
 
     private function makeUser(string $role, OrganizationUnitType $type): User

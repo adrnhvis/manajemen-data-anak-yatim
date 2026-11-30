@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Applications\Schemas;
 
-use App\Enums\ApplicationStatus;
 use App\Enums\BankAccountHolderType;
 use App\Enums\RelationshipType;
 use App\Filament\Resources\Children\Schemas\ChildInfolist;

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
 use App\Models\Child;
 use App\Models\District;
 use App\Models\Village;
@@ -27,12 +28,21 @@ class WorkflowSimulationSeederTest extends TestCase
         $this->assertGreaterThan(200, Child::count());
         $this->assertSame(0, Child::where('nik', 'not like', '9999%')->count());
 
-        // Menghasilkan metrik yang cukup untuk K-Means, tapi tidak semua wilayah punya data.
-        $metrics = (new WorkflowMetricsService)->villageMetrics();
+        // SIM-01: Semua aplikasi simulasi memiliki is_simulation = true dan origin_village_id terisi
+        $this->assertGreaterThan(0, Application::count());
+        $this->assertSame(0, Application::where('is_simulation', false)->count());
+        $this->assertSame(0, Application::whereNull('origin_village_id')->count());
+
+        // Menghasilkan metrik yang cukup untuk K-Means pada datasetSource simulation, tapi tidak semua wilayah punya data.
+        $metrics = (new WorkflowMetricsService)->villageMetrics(datasetSource: 'simulation');
         $eligible = collect($metrics['rows'])->where('applications_count', '>=', 5)->count();
         $this->assertSame(118, $metrics['villages_total']);
         $this->assertGreaterThanOrEqual(30, $eligible);
         $this->assertLessThan(118, count($metrics['rows']));
+
+        // Memastikan jika dipanggil dengan datasetSource actual, tidak ada data simulasi yang masuk
+        $actualMetrics = (new WorkflowMetricsService)->villageMetrics(datasetSource: 'actual');
+        $this->assertCount(0, $actualMetrics['rows']);
     }
 
     public function test_seeding_twice_does_not_duplicate(): void
@@ -51,7 +61,7 @@ class WorkflowSimulationSeederTest extends TestCase
         $this->app['env'] = 'production';
 
         try {
-            $this->seed(WorkflowSimulationSeeder::class);
+            $this->app->make(WorkflowSimulationSeeder::class)->run();
         } finally {
             $this->app['env'] = 'testing';
         }

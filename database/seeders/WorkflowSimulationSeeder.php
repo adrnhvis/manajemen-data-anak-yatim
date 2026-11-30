@@ -153,6 +153,8 @@ class WorkflowSimulationSeeder extends Seeder
 
         $application = Application::unguarded(fn () => Application::create([
             'child_id' => $child->id,
+            'origin_village_id' => $village->id,
+            'is_simulation' => true,
             'period_year' => (int) now()->year,
             'status' => $status,
             'current_review_level' => match ($status) {
