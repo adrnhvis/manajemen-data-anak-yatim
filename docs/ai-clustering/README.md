@@ -23,6 +23,7 @@ Belum tersedia dalam aplikasi saat ini:
 - Runner/service aplikasi yang direncanakan untuk eksekusi aman, pembersihan file sementara, dan penyimpanan run.
 
 Catatan ini menggambarkan status source yang perlu diverifikasi kembali sebelum setiap task. Status kartu di [06_ENGINEERING_PLAN.md](06_ENGINEERING_PLAN.md) tidak menggantikan pemeriksaan kode atau test.
+Perubahan source lokal yang belum di-commit/merge tidak otomatis menjadi bagian dari branch dokumentasi atau bukti bahwa task selesai.
 
 ## Dokumen
 
