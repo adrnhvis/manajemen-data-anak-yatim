@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\Child;
+use Illuminate\Support\Carbon;
 
 /**
  * Menyusun tampilan progres (stepper) dan riwayat (timeline) satu permohonan
@@ -32,9 +33,9 @@ class ApplicationProgressService
     /**
      * @return array{
      *   period_year: int, status: ApplicationStatus,
-     *   steps: list<array{key: string, label: string, state: string, at: ?\Illuminate\Support\Carbon}>,
-     *   banner: ?array{tone: string, title: string, note: ?string, by: ?string, at: ?\Illuminate\Support\Carbon},
-     *   history: list<array{label: string, by: ?string, note: ?string, at: ?\Illuminate\Support\Carbon}>
+     *   steps: list<array{key: string, label: string, state: string, at: ?Carbon}>,
+     *   banner: ?array{tone: string, title: string, note: ?string, by: ?string, at: ?Carbon},
+     *   history: list<array{label: string, by: ?string, note: ?string, at: ?Carbon}>
      * }
      */
     public function build(Application $application): array

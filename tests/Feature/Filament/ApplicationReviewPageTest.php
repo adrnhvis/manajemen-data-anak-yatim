@@ -25,10 +25,8 @@ use App\Models\Village;
 use App\Models\WorkflowHistory;
 use App\Services\DocumentChecklistService;
 use Database\Seeders\RoleAndPermissionSeeder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class ApplicationReviewPageTest extends TestCase
@@ -110,12 +108,8 @@ class ApplicationReviewPageTest extends TestCase
     {
         $this->actingAs($this->districtAdmin);
 
-        try {
-            Livewire::test(ViewApplication::class, ['record' => $this->outside->getKey()]);
-            $this->fail('Permohonan di luar kecamatan seharusnya tidak bisa dibuka.');
-        } catch (ModelNotFoundException|HttpException) {
-            $this->assertTrue(true);
-        }
+        Livewire::test(ViewApplication::class, ['record' => $this->outside->getKey()])
+            ->assertNotFound();
     }
 
     public function test_district_admin_validates_from_the_review_page(): void

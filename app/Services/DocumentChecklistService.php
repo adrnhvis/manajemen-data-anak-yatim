@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Application;
 use App\Models\DocumentCategory;
+use Illuminate\Support\Carbon;
 
 /**
  * Daftar periksa kelengkapan dokumen satu permohonan, untuk reviewer.
@@ -14,7 +15,7 @@ class DocumentChecklistService
 {
     /**
      * @return array{
-     *   items: list<array{category: string, required: bool, version_id: ?string, filename: ?string, size: ?string, uploaded_at: ?\Illuminate\Support\Carbon, version_number: ?int}>,
+     *   items: list<array{category: string, required: bool, version_id: ?string, filename: ?string, size: ?string, uploaded_at: ?Carbon, version_number: ?int}>,
      *   missing_required: int
      * }
      */
