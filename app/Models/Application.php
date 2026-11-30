@@ -28,6 +28,25 @@ class Application extends Model
 {
     use HasFactory, HasUlids, SoftDeletes;
 
+    protected static function booted(): void
+    {
+        static::creating(function (Application $application): void {
+            if ($application->status === null) {
+                $application->status = ApplicationStatus::DRAFT;
+            }
+
+            if ($application->origin_village_id === null) {
+                $application->origin_village_id = $application->child?->address?->village_id;
+            }
+        });
+
+        static::updating(function (Application $application): void {
+            if ($application->isDirty('origin_village_id') && $application->status !== ApplicationStatus::DRAFT) {
+                $application->origin_village_id = $application->getOriginal('origin_village_id');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -44,6 +63,11 @@ class Application extends Model
     public function child(): BelongsTo
     {
         return $this->belongsTo(Child::class);
+    }
+
+    public function originVillage(): BelongsTo
+    {
+        return $this->belongsTo(Village::class, 'origin_village_id');
     }
 
     public function creator(): BelongsTo
