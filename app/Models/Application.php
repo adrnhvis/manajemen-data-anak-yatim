@@ -12,7 +12,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['child_id', 'period_year', 'status', 'current_review_level', 'created_by', 'submitted_at', 'validated_at', 'verified_at'])]
+#[Fillable([
+    'child_id',
+    'period_year',
+    'status',
+    'current_review_level',
+    'created_by',
+    'submitted_at',
+    'validated_at',
+    'verified_at',
+    'origin_village_id',
+    'is_simulation',
+])]
 class Application extends Model
 {
     use HasFactory, HasUlids, SoftDeletes;
@@ -26,6 +37,7 @@ class Application extends Model
             'submitted_at' => 'datetime',
             'validated_at' => 'datetime',
             'verified_at' => 'datetime',
+            'is_simulation' => 'boolean',
         ];
     }
 
