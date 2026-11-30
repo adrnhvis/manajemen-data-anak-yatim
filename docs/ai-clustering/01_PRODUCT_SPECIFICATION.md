@@ -1,190 +1,116 @@
 # 01 — Product Specification
 
-## 1. Ringkasan produk
+## 1. Ringkasan
 
-**Nama fitur:** SAHABAT Intelligence — Analisis Kinerja Administrasi Wilayah  
-**Tujuan:** menemukan kelompok kelurahan/desa yang memiliki pola proses administrasi pengajuan bantuan serupa berdasarkan data workflow yang tercatat di SAHABAT.
+**Nama fitur:** SAHABAT Intelligence — analisis pola proses administrasi pengajuan berdasarkan wilayah asal dengan K-Means dan Silhouette Score.
 
-Modul ini adalah alat bantu analisis dan evaluasi proses administrasi. Modul **tidak** menentukan apakah seorang anak yatim/piatu/yatim-piatu berhak menerima bantuan, tidak memberi skor kelayakan anak, dan tidak melakukan keputusan verifikasi atau penyaluran bantuan.
+Fitur mengelompokkan desa/kelurahan berdasarkan ringkasan workflow pengajuan. Hasilnya adalah alat bantu evaluasi proses, bukan penilaian kelayakan anak, kinerja individu, atau pengganti keputusan verifikasi.
 
-## 2. Masalah yang ingin diselesaikan
+Kode saat ini menampilkan widget clustering di `ReportPage` dan menyediakan command `clustering:run`. Halaman clustering khusus dan Uji Manual terpisah masih merupakan target engineering plan, bukan fitur yang boleh dianggap sudah tersedia.
 
-Pemerintah Kabupaten perlu melihat pola end-to-end pengelolaan pengajuan berdasarkan wilayah asal. Data status akhir saja tidak cukup untuk menjelaskan proses; sistem membutuhkan histori perpindahan status dan waktu tindakan.
+## 2. Tujuan dan non-tujuan
 
-Modul akan membantu menjawab pertanyaan berikut:
+### Tujuan
 
-- Wilayah mana yang memiliki pola pengajuan dengan frekuensi revisi relatif tinggi?
-- Bagaimana perbandingan tingkat penolakan antarwilayah?
-- Berapa lama rata-rata wilayah mengirim ulang pengajuan setelah permintaan revisi?
-- Berapa lama rata-rata pengajuan dibuat sampai submit pertama?
-- Wilayah mana yang memiliki pola proses relatif lancar, menengah, atau perlu ditinjau lebih lanjut?
-- Apakah data workflow cukup lengkap untuk menghasilkan pengelompokan yang dapat ditafsirkan?
+1. Mengelompokkan wilayah menggunakan `avg_returns`, `reject_rate`, `avg_resubmit_days`, dan `avg_first_submit_days`.
+2. Menyediakan alur analisis tersimpan dengan preflight, dashboard, dan riwayat.
+3. Menyediakan halaman Uji Manual tersendiri agar `admin_kabupaten` dapat mencoba algoritma menggunakan angka agregat sintetis/manual.
+4. Memisahkan sumber aktual dan simulasi secara eksplisit untuk analisis tersimpan.
+5. Memastikan hasil bisa ditafsirkan dengan Silhouette Score dan batasan yang jelas.
 
-## 3. Tujuan dan non-tujuan
+### Non-tujuan
 
-### 3.1 Tujuan
+- Menentukan penerima bantuan atau menilai anak/keluarga.
+- Mengukur kinerja personal petugas atau menyimpulkan suatu wilayah "buruk".
+- Memasukkan nama anak, NIK, nomor KK, alamat rinci, dokumen, catatan, atau atribut pribadi lain ke clustering.
+- Membaca dataset aktual dari halaman Uji Manual MVP.
+- Menyimpan atau mengekspor hasil Uji Manual.
+- Peta geografis, Monitoring Pengajuan Berjalan, dan Perbandingan Wilayah pada MVP.
 
-1. Mengelompokkan desa/kelurahan berdasarkan kemiripan empat indikator proses administrasi.
-2. Menampilkan jumlah wilayah dan distribusi setiap cluster.
-3. Menyajikan nilai centroid agar dasar pengelompokan dapat diperiksa.
-4. Menyediakan daftar wilayah per cluster beserta nilai metriknya.
-5. Menyimpan histori analisis, periode, parameter, versi algoritma, dan kualitas hasil.
-6. Memisahkan analisis pengajuan selesai dari monitoring pengajuan yang masih berjalan.
-7. Menandai data simulasi sehingga tidak pernah ditampilkan sebagai hasil aktual.
+## 3. Unit analisis dan dataset analisis tersimpan
 
-### 3.2 Non-tujuan
-
-- Menentukan kelayakan penerima bantuan berdasarkan profil anak/keluarga.
-- Memprediksi penerimaan bantuan atau hasil verifikasi individual.
-- Mengukur kinerja personal petugas.
-- Menyimpulkan kelurahan bersalah atas keterlambatan tanpa memeriksa konteks kecamatan/kabupaten.
-- Menggantikan keputusan pejabat atau proses verifikasi resmi.
-- Menghasilkan peta geografis akurat sebelum data geometri wilayah tersedia.
-
-## 4. Unit analisis dan cakupan
-
-| Elemen | Keputusan |
+| Elemen | Ketentuan |
 |---|---|
 | Unit analisis | Satu desa/kelurahan (`villages.id`) |
-| Kunci atribusi | Wilayah asal pengajuan yang disimpan sebagai snapshot pada `applications` |
-| Cakupan workflow | Seluruh transisi dari submit pertama hingga status akhir, termasuk tindakan kelurahan, kecamatan, dan kabupaten |
-| Dataset clustering utama | Pengajuan selesai: `verified` dan `rejected` |
-| Dataset monitoring | Pengajuan belum selesai: `submitted`, `revision_required`, `validated` |
-| Pengajuan draft | Tidak masuk clustering dan tidak masuk monitoring proses yang telah dimulai |
-| Periode utama | `applications.period_year` untuk pilihan tahun/rentang tahun |
-| Periode tanggal | `applications.created_at` untuk mode rentang tanggal |
+| Wilayah pengajuan | `applications.origin_village_id`; fallback ke `addresses.village_id` untuk data lama |
+| Status masuk metrik | `verified` dan `rejected` |
+| Status dikecualikan | `draft`, `submitted`, `revision_required`, `validated` |
+| Periode | `applications.period_year` |
+| Sumber | `actual` atau `simulation`, dipilih eksplisit |
 
-Hasil harus diberi nama **“Pola proses administrasi berdasarkan wilayah asal”**. Hindari judul “kinerja kelurahan buruk” karena indikator meliputi seluruh tingkatan pemerintahan.
+Wilayah yang belum mencapai minimum pengajuan tidak masuk K-Means dan harus terlihat sebagai data yang dikecualikan. Histori yang tidak lengkap juga dikecualikan dan dihitung.
 
-## 5. Pengguna dan hak akses
+## 4. Pengguna dan hak akses
 
-Peran yang ditemukan di seeder proyek:
+| Role | Analisis tersimpan, dashboard, riwayat | Uji Manual |
+|---|---|---|
+| `super_admin` | Diizinkan sesuai permission | **Ditolak** |
+| `admin_kabupaten` | Diizinkan dan data dibatasi pada kabupaten unit organisasinya | Diizinkan |
+| `admin_kecamatan` | Ditolak | Ditolak |
+| `admin_kelurahan` | Ditolak | Ditolak |
 
-- `super_admin`
-- `admin_kabupaten`
-- `admin_kecamatan`
-- `admin_kelurahan`
+Role manual harus dipastikan di server dengan role tepat `admin_kabupaten` dan permission `test clustering`. Jangan mengandalkan item navigasi yang disembunyikan sebagai kontrol akses. `test clustering` tidak diberikan kepada `super_admin`.
 
-Rekomendasi akses modul:
+Permission untuk halaman lain menggunakan format repo `verb resource`:
 
-| Role | Akses yang direkomendasikan |
-|---|---|
-| `admin_kabupaten` | Menjalankan clustering, melihat ringkasan, perbandingan, detail, monitoring, dan histori sesuai wilayah kabupaten yang ditugaskan |
-| `super_admin` | Akses teknis untuk pemeriksaan sistem; akses bisnis hanya melalui permission eksplisit, bukan otomatis karena role super admin |
-| `admin_kecamatan` | Tidak menjalankan clustering tingkat kabupaten; dapat diberi akses laporan terbatas jika keputusan bisnis menghendaki |
-| `admin_kelurahan` | Tidak dapat melihat agregat kabupaten atau menjalankan analisis; akses tetap sesuai wilayah kerjanya |
+- `view clustering` — dashboard dan riwayat.
+- `run clustering` — menjalankan dan menyimpan analisis.
+- `test clustering` — Uji Manual, hanya `admin_kabupaten`.
+- `use simulation data` — memilih sumber simulasi pada analisis tersimpan.
 
-Permission yang disarankan untuk dibuat:
+Scope analisis kabupaten mengikuti `users.organization_unit_id` → `OrganizationUnit`; jangan mengasumsikan kolom `users.regency_id`.
 
-- `view clustering`
-- `run clustering`
-- `view clustering history`
-- `view cluster details`
-- `view workflow monitoring`
-- `manage clustering settings`
+## 5. Alur analisis tersimpan
 
-Jangan hanya menyembunyikan menu. Otorisasi harus dijalankan juga pada Page, Action, query, dan service yang mengeksekusi analisis.
+Gunakan alur berikut untuk Jalankan Analisis:
 
-## 6. Fitur produk
+1. Admin membuka Analisis Clustering dan mengisi tahun, sumber, mode K, serta minimum pengajuan.
+2. Server melakukan validasi form dan preflight dataset.
+3. Jika tidak layak, tampilkan jumlah yang tersedia, alasan spesifik, dan tindakan perbaikan; jangan menjalankan Python atau menyimpan run.
+4. Jika layak, hitung metrik wilayah, normalisasi fitur, pilih K bila mode otomatis, jalankan K-Means, dan evaluasi Silhouette.
+5. Simpan run dan hasil secara atomik.
+6. Arahkan ke dashboard run baru untuk visualisasi dan laporan.
 
-### 6.1 Form Jalankan Analisis
+Simulasi hanya tersedia di environment yang diizinkan dan ditolak di server tanpa permission yang tepat.
 
-Fitur:
+## 6. Halaman Uji Manual MVP
 
-1. Memilih mode periode: tahun, rentang tahun, atau rentang tanggal.
-2. Memilih sumber data: aktual atau simulasi (simulasi hanya untuk environment/role yang diizinkan).
-3. Menjalankan clustering hanya atas pengajuan selesai.
-4. Menentukan pemilihan K otomatis atau manual.
-5. Menentukan minimum jumlah pengajuan selesai per wilayah.
-6. Memperlihatkan pratinjau kelayakan dataset sebelum proses dijalankan.
-7. Memperlihatkan ringkasan parameter sebelum konfirmasi.
-8. Menyimpan hasil run secara otomatis untuk audit dan reproduksibilitas.
+Uji Manual adalah halaman tersendiri, bukan tab di halaman analisis. Menu berada di grup **SAHABAT Intelligence** dan hanya muncul bagi `admin_kabupaten` yang berhak.
 
-**Perubahan dibanding gambar referensi:** pilihan “Pengajuan Berjalan” tidak boleh menjalankan K-Means dengan empat metrik yang sama. Pilihan tersebut diarahkan ke halaman Monitoring Pengajuan Berjalan. Pengajuan berjalan belum memiliki outcome dan waktu penyelesaian final.
+- Form menerima minimal 10 baris angka agregat: `avg_returns`, `reject_rate`, `avg_resubmit_days`, `avg_first_submit_days`.
+- `reject_rate` berada pada rentang 0–1; nilai lain tidak negatif; nilai durasi boleh kosong jika memang tidak tersedia.
+- ID baris dibuat oleh aplikasi (misalnya `Wilayah 1`); tidak menerima identitas orang atau kolom bebas untuk data pribadi.
+- Sediakan **Isi Data Contoh** dengan nilai sintetis yang tidak berasal dari database.
+- Dukung mode K otomatis dan K manual 2–6 agar hasil dapat dibandingkan dengan pipeline yang ada.
+- Tampilkan K, Silhouette + label kualitas, skor kandidat K, centroid, dan assignment.
+- Hasil hanya berada pada state halaman selama sesi; tidak membuat `cluster_runs`/`cluster_results`, tidak membaca data aktual, dan tidak mengekspor.
+- Validasi input di server sebelum proses Python. Input tidak valid harus menampilkan kesalahan yang dapat ditindaklanjuti dan tidak menjalankan Python.
 
-### 6.2 Ringkasan dashboard
+## 7. Analisis, dashboard, dan riwayat
 
-- Total wilayah master pada cakupan periode.
-- Wilayah eligible yang berhasil dikelompokkan.
-- Wilayah dikecualikan dan alasan pengecualian.
-- Jumlah pengajuan selesai yang menjadi dasar metrik.
-- Jumlah pengajuan berjalan (ditampilkan sebagai konteks, bukan input clustering).
-- Nilai K terpilih.
-- Silhouette Score dan label kualitas internal.
-- Waktu analisis, sumber data, dan versi algoritma.
+### Jalankan Analisis
 
-### 6.3 Distribusi cluster
+- Pilih tahun, sumber data, mode K, dan minimum pengajuan.
+- Preflight menampilkan total wilayah, eligible, dikecualikan, tanpa pengajuan, pengajuan valid, dan pengajuan dikecualikan.
+- Tombol mulai hanya aktif ketika preflight lolos; server mengulang validasi saat aksi dijalankan.
 
-- Grafik distribusi jumlah wilayah per cluster.
-- Persentase wilayah per cluster.
-- Label interpretatif yang diturunkan dari centroid.
-- Jumlah anggota cluster.
-- Klik cluster untuk membuka daftar wilayahnya.
+### Dashboard K-Means Silhouette
 
-### 6.4 Perbandingan indikator
+- Pilih run selesai terbaru sebagai default.
+- Tampilkan peringatan yang jelas untuk data simulasi.
+- Tampilkan K, Silhouette, kualitas, wilayah terklaster/dikecualikan, dan jumlah pengajuan.
+- Tampilkan distribusi, scatter plot, centroid satuan asli, anggota cluster, dan peringatan bila Silhouette < 0,25.
+- `ReportPage` dan widget clustering yang sudah ada tetap berfungsi.
 
-Empat indikator dibandingkan antar-cluster. Hindari menaruh angka mentah dengan unit berbeda pada satu sumbu tanpa normalisasi: jumlah revisi, persentase, dan hari tidak sebanding secara visual.
+### Riwayat Analisis
 
-Rekomendasi UI:
+Daftar bersifat read-only; tampilkan waktu, tahun, sumber, mode K, K, Silhouette, kualitas, jumlah wilayah, status, dan pemohon. Tidak ada aksi create/edit/delete pada resource riwayat.
 
-- Empat mini bar chart yang masing-masing mempertahankan satuan asli; atau
-- Satu chart z-score yang secara eksplisit diberi label “skor terstandardisasi”, bukan nilai asli.
+## 8. Kriteria keberhasilan
 
-### 6.5 Detail cluster dan wilayah
-
-- Tabel nilai metrik per wilayah.
-- Jumlah pengajuan yang dianalisis.
-- Nilai centroid cluster.
-- Jarak wilayah ke centroid (opsional, untuk informasi kedekatan, bukan skor kelayakan).
-- Alasan wilayah dikecualikan jika tidak eligible.
-- Detail agregat workflow tanpa memaparkan data pribadi anak.
-
-### 6.6 Insight dan rekomendasi
-
-Insight awal sebaiknya dihasilkan melalui aturan deterministik berdasarkan centroid dan metrik, misalnya:
-
-- “Cluster ini memiliki rata-rata revisi lebih tinggi dibanding cluster lain.”
-- “Rata-rata pengiriman ulang pada cluster ini lebih lama.”
-- “Tingkat penolakan cluster ini lebih tinggi pada periode terpilih.”
-
-Insight wajib menyebut indikator dan periode. Jangan menyebut sebab-akibat yang tidak dapat dibuktikan oleh data. AI generatif tidak diperlukan untuk MVP.
-
-### 6.7 Monitoring pengajuan berjalan
-
-Halaman terpisah yang memperlihatkan:
-
-- Jumlah pengajuan dengan status `submitted`, `revision_required`, `validated`.
-- Umur pengajuan sejak dibuat.
-- Waktu sejak tindakan workflow terakhir.
-- Jumlah permintaan revisi yang sudah terjadi.
-- Pengajuan yang melewati ambang waktu monitoring.
-
-Durasi pengajuan berjalan adalah durasi observasi sementara, bukan durasi penyelesaian final. Metrik tersebut tidak dimasukkan ke clustering utama.
-
-### 6.8 Histori analisis
-
-- Daftar run berdasarkan periode dan waktu.
-- Status `queued`, `processing`, `completed`, `failed`.
-- Sumber data `actual` atau `simulation`.
-- K, Silhouette Score, versi algoritma, jumlah wilayah.
-- Pengguna yang menjalankan analisis.
-- Aksi lihat detail; hasil lama tidak ditimpa oleh run baru.
-
-## 7. Batasan dan indikator keberhasilan
-
-Keberhasilan produk ditentukan oleh:
-
-1. Metrik dihitung dari workflow history yang valid.
-2. Data simulasi dan aktual terisolasi.
-3. Pengguna tidak dapat menjalankan/meninjau data di luar permission dan scope yang diizinkan.
-4. Hasil K-Means dapat direproduksi dari parameter dan versi data yang sama.
-5. Kualitas cluster ditampilkan secara jujur, termasuk ketika hasil tidak cukup terpisah.
-6. Pengajuan berjalan tidak dicampur ke clustering selesai.
-7. UI dapat menjelaskan jumlah data yang dikecualikan dan penyebabnya.
-
-## 8. Keputusan bisnis yang masih perlu disahkan
-
-- Apakah `admin_kabupaten` yang dapat menjalankan analisis hanya unit Kesra atau semua admin kabupaten?
-- Apakah penolakan di tingkat kecamatan dan kabupaten memiliki dampak bisnis yang sama untuk indikator `reject_rate`? Versi awal menghitung seluruh status akhir `rejected` tanpa membedakan level penolaknya.
-- Apakah periode utama memang periode bantuan (`period_year`) dan bukan tahun pertama submit? Rekomendasi teknis saat ini menggunakan `period_year`.
-- Apakah label cluster boleh memakai istilah “baik/sedang/perlu evaluasi”, atau harus menggunakan label netral seperti “Pola 1/2/3” dengan penjelasan centroid?
+1. Alur analisis tersimpan memeriksa kelayakan sebelum Python dan penyimpanan.
+2. Hanya pengajuan terminal dan sumber data yang dipilih yang masuk metrik.
+3. Tidak ada PII anak/keluarga dalam input Python, log, atau UI analitik.
+4. Uji Manual berada pada halaman terpisah; hanya `admin_kabupaten` dapat mengaksesnya.
+5. Uji Manual menggunakan input manual/sintetis saja dan tidak menambah run.
+6. Silhouette < 0,25 diberi peringatan; hasil tidak dipakai sebagai keputusan kelayakan bantuan.

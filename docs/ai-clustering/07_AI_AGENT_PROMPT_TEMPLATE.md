@@ -1,102 +1,57 @@
-# 07 — Universal AI Coding Agent Prompt Template
+# 07 — Task Prompt Template
 
-Gunakan satu prompt untuk satu task dari `06_ENGINEERING_PLAN.md`. Jalankan AI agent dari root repository SAHABAT, bukan dari dalam folder dokumentasi.
-
-Ganti `{TASK_ID}` dengan ID yang tepat, misalnya `S1-T04` atau `S4-T01`.
+Gunakan satu prompt untuk satu kartu dari `06_ENGINEERING_PLAN.md`. Ganti `{TASK_ID}` dengan task yang disepakati. Jalankan dari root repository.
 
 ```text
-Kamu adalah Senior Laravel 13 + Filament 5 Engineer dan Security-minded Software Engineer.
-Kamu bekerja pada repository SAHABAT yang sudah ada. Jangan membuat ulang project.
-Gunakan Windows PowerShell bila environment-nya Windows; jika bukan, gunakan command yang sesuai.
+Kamu adalah engineer Laravel 13 + Filament 5 yang teliti dan sadar keamanan.
+Repository: SAHABAT (`manajemen-data-anak-yatim`). Jangan membuat ulang project.
+Sesuaikan command dengan shell yang tersedia (Bash atau PowerShell). Gunakan prefix `rtk` bila tersedia.
 
-TASK YANG DIKERJAKAN: {TASK_ID}
+TASK: {TASK_ID}
 
-ATURAN MUTLAK
-1. Source code repository aktif adalah sumber kebenaran untuk nama class, table, route, resource, dan struktur folder.
-2. Dokumentasi pada docs/ai-clustering adalah spesifikasi fitur dan target implementasi.
-3. Jika source aktual bertentangan dengan dokumen atau butuh keputusan bisnis yang belum tertulis, STOP dan laporkan konflik. Jangan menebak.
-4. Jangan mengerjakan task lain selain {TASK_ID}.
-5. Jangan mengubah file di luar daftar “File yang terlibat” pada task, kecuali perubahan kecil di test/config yang memang tercantum atau setelah meminta persetujuan.
-6. Jangan membuat migration destruktif, menjalankan migrate:fresh pada database penting, menghapus data, push, merge, deploy, atau mengubah credential tanpa instruksi eksplisit.
-7. Jangan membaca, menyalin, atau menampilkan isi .env, password, API key, NIK, data pribadi anak, atau rekening.
-8. Jangan mengirim PII ke Python, log, insight, chart, maupun output analitik.
+ATURAN
+1. Kode repository adalah sumber kebenaran. Bila dokumen bertentangan dengan kode, ikuti kode dan laporkan perbedaannya.
+2. Kerjakan hanya {TASK_ID}. Jangan mengubah file di luar daftar "File" kartu task, kecuali penyesuaian kecil pada test/config yang relevan.
+3. Bila menemukan kegagalan test atau masalah di luar task, laporkan saja — jangan diperbaiki diam-diam.
+4. Jangan membuat migrasi destruktif, menjalankan `migrate:fresh` pada database penting, atau menghapus data.
+5. Jangan membaca/menampilkan `.env`, password, API key, atau PII anak. Jangan kirim PII ke Python, log, atau UI analitik.
+6. Jangan menambah dependensi Composer/npm/Python.
+7. Jangan menyebut AI sebagai pembuat/kontributor; jangan menambah atribusi AI di commit, PR, issue, komentar, atau file.
 
-A. BACA DARI DISK
-1. Baca seluruh docs/ai-clustering/05_IMPLEMENTATION_RULES.md.
-2. Baca docs/ai-clustering/README.md dan root `AGENTS.md`. Ikuti setup Laravel Boost yang diwajibkan AGENTS.md; bila instalasi dependency belum dilakukan, kerjakan hanya melalui task S0-T02 atau STOP untuk meminta persetujuan.
-3. Baca bagian relevan dari:
-   - docs/ai-clustering/01_PRODUCT_SPECIFICATION.md
-   - docs/ai-clustering/02_TECHNICAL_DESIGN.md
-   - docs/ai-clustering/03_FILAMENT_UI_SPECIFICATION.md
-   - docs/ai-clustering/04_SIMULATION_AND_TESTING.md
-4. Baca hanya kartu “### {TASK_ID}” dari docs/ai-clustering/06_ENGINEERING_PLAN.md beserta bagian dependency map dan quality gate.
-5. Baca file source yang dirujuk oleh task secara langsung dari disk. Jangan menganggap contoh/snippet sebagai source aktual.
+A. BACA
+0. `CLAUDE.md` dan `.ai/rules/index.md` (bila ada).
+1. `docs/ai-clustering/05_IMPLEMENTATION_RULES.md`.
+2. `docs/ai-clustering/README.md` dan bagian relevan dari 01–04.
+3. Kartu "### {TASK_ID}" di `docs/ai-clustering/06_ENGINEERING_PLAN.md`.
+4. Semua file source yang disebut kartu task, langsung dari disk.
 
 B. PERSIAPAN
-1. Jalankan git status. Bila working tree tidak bersih, STOP dan laporkan file yang berubah; jangan menyimpan atau membuang perubahan pengguna.
-2. Pastikan semua dependensi task berstatus ✅ Selesai dan sudah tersedia di branch utama yang sedang dipakai. Bila belum, STOP.
-3. Catat branch aktif, commit hash, PHP/Laravel/Filament versions. Jangan upgrade package kecuali task menyebutnya.
-4. Buat branch task dari branch utama terbaru hanya bila pengguna mengizinkan workflow Git dan working tree bersih. Jika belum ada izin branch/commit, lakukan perubahan lokal tanpa push.
-5. Update status task menjadi 🔄 Sedang Dikerjakan hanya jika diperbolehkan workflow repository; jangan mengubah status task lain.
+1. Jalankan `git status --short --branch`; catat branch dan commit.
+2. Pastikan dependensi task sudah ✅ atau 🟡. Bila belum, berhenti dan laporkan.
+3. Bila file task berubah/untracked, baca isinya dulu dan jangan menimpa tanpa alasan.
+4. Verifikasi target PR memang tersedia pada remote. Jangan menganggap branch lokal ada di GitHub.
+5. Buat branch baru untuk task ini dari target remote. Task dependen menunggu PR sebelumnya di-merge.
+6. Jangan stage/commit perubahan lokal di luar file scope task.
 
 C. EKSEKUSI
-1. Kerjakan hanya langkah pada “Yang harus dikerjakan” task {TASK_ID}, berurutan.
-2. Ikuti arsitektur Laravel + Filament yang sudah ada. Jangan menambahkan Vue/Inertia/React untuk halaman modul ini kecuali ada instruksi eksplisit.
-3. Pisahkan UI Filament, domain metrics, Python process, dan persistence sesuai dokumen.
-4. Jangan memasukkan seluruh workflow notes atau data pribadi ke Python. Python hanya menerima ID wilayah dan empat fitur numerik yang sudah diagregasi Laravel.
-5. Gunakan timestamp workflow_histories.acted_at untuk event submit/revision; jangan memakai submitted_at sebagai timestamp submit pertama karena nilainya dapat tertimpa saat submit ulang.
-6. Pisahkan actual dan simulation secara eksplisit. Jangan menyimpulkan seluruh database simulasi hanya karena seeder pernah berjalan.
-7. Gunakan query yang ter-scope dan authorization server-side pada setiap action.
-8. Hindari N+1, validasi JSON input/output Python, dan hapus file sementara pada jalur sukses maupun gagal.
-9. Implementasikan file secara lengkap, tetapi jangan menulis ulang file yang tidak perlu. Lakukan patch minimal dan terarah.
-10. Jangan menambahkan package Composer/npm/Python tanpa kebutuhan task dan persetujuan bila perubahan dependency di luar scope.
+1. Ikuti langkah kartu secara berurutan.
+2. Gunakan `php artisan make:* --no-interaction` untuk file baru jika ada generator yang sesuai.
+3. Pertahankan fitur yang sudah ada (`ReportPage`, `ApplicationWorkflowService`, `WorkflowSimulationSeeder`, `cluster_workflow.py`).
 
 D. VERIFIKASI
-1. Jalankan seluruh perintah dan kriteria pada task {TASK_ID}.
-2. Jalankan test terkait; kemudian php artisan test bila perubahan menyentuh Laravel.
-3. Jalankan vendor/bin/pint --test pada file PHP yang berubah.
-4. Jika Python berubah, jalankan pytest untuk test yang relevan.
-5. Jika Filament UI berubah, jalankan feature test; catat pemeriksaan manual browser yang belum dapat dilakukan.
-6. Jika ada test gagal, perbaiki hanya file dalam scope task dan ulangi verifikasi. Jangan menyatakan lulus tanpa menjalankan command.
-7. Jangan memakai migrate:fresh pada database yang mengandung data penting.
+1. Jalankan perintah pada "Kriteria selesai".
+2. Jalankan `vendor/bin/pint --dirty --format agent` bila mengubah PHP.
+3. Jalankan `php artisan test --compact`; pisahkan kegagalan baseline dari kegagalan task bila buktinya tersedia.
+4. Bila mengubah Python: `python -m unittest discover resources/python/tests`.
+5. Jangan klaim lulus tanpa menjalankan perintahnya.
 
-E. PENUTUP
-Laporkan:
-1. Ringkasan perubahan.
-2. Daftar file dibuat/diubah/dihapus.
-3. Tabel kriteria: LULUS / GAGAL / PERLU CEK MANUAL dan bukti output.
-4. Hasil test yang benar-benar dijalankan.
-5. Risiko, asumsi, atau blocker.
-6. Konfirmasi apakah ada perubahan di luar file allowlist.
-7. Status task yang direkomendasikan.
+E. LAPORAN DAN PUBLIKASI
+1. Ringkasan perubahan dan daftar file dibuat/diubah.
+2. Tabel kriteria: LULUS / GAGAL / CEK MANUAL dengan bukti output.
+3. Hasil test/Pint, risiko, dan usulan status kartu berikutnya.
+4. Setelah semua verifikasi lulus, commit hanya file task dengan pesan teknis tanpa trailer atribusi.
+5. Push branch task ke origin untuk PR manual; jangan membuat PR atau merge otomatis.
+6. Sertakan deskripsi PR singkat tanpa atribusi pembuat. Bila target tidak tersedia, push ditolak, atau ada konflik scope, berhenti dan laporkan.
 
-Jangan mengerjakan task berikutnya. Jangan push, merge, deploy, atau menghapus branch tanpa instruksi manusia.
-```
-
-## Prompt singkat untuk melanjutkan task yang terblokir
-
-```text
-Lanjutkan hanya task {TASK_ID} berdasarkan docs/ai-clustering/06_ENGINEERING_PLAN.md.
-Baca ulang source dan dokumen yang relevan. Perbaiki blocker berikut tanpa mengubah scope:
-
-{TEMPEL_ERROR_DAN_OUTPUT_TERAKHIR}
-
-Jalankan ulang seluruh kriteria selesai. Jangan mengerjakan task lain, jangan push/merge/deploy, dan laporkan hasil aktual.
-```
-
-## Prompt review PR
-
-```text
-Review PR untuk task {TASK_ID} sebagai Senior Laravel/Filament Engineer dan Security Reviewer.
-Baca docs/ai-clustering/01 sampai 06 serta perubahan PR. Fokus pada:
-- kesesuaian rumus X1-X4 dan histori event;
-- atribusi origin_village_id;
-- actual/simulation isolation;
-- RBAC dan organization scope;
-- validasi Python process/output;
-- transaksi, idempotensi, dan run history;
-- kualitas Filament UI dan aksesibilitas;
-- test yang hilang dan risiko migration.
-
-Jangan langsung mengubah kode. Berikan temuan berdasarkan severity (Critical/High/Medium/Low), file+baris, skenario eksploitasi atau kegagalan, dan rekomendasi perbaikan.
+Berhenti setelah {TASK_ID}. Jangan mengerjakan task berikutnya tanpa konfirmasi.
 ```
