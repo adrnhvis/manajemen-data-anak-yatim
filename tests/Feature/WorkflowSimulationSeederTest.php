@@ -48,12 +48,13 @@ class WorkflowSimulationSeederTest extends TestCase
 
     public function test_simulation_refuses_to_run_in_production(): void
     {
+        $previousEnvironment = $this->app['env'];
         $this->app['env'] = 'production';
 
         try {
-            $this->seed(WorkflowSimulationSeeder::class);
+            $this->app->make(WorkflowSimulationSeeder::class)->run();
         } finally {
-            $this->app['env'] = 'testing';
+            $this->app['env'] = $previousEnvironment;
         }
 
         $this->assertSame(0, Child::count());

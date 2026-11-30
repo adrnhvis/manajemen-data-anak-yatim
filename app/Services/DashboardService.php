@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Child;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * Data dashboard per role. Semua query lewat scope forUser(), jadi cakupan wilayah
@@ -157,7 +158,7 @@ class DashboardService
     /**
      * Jumlah pengajuan per status dalam cakupan user.
      *
-     * @return \Illuminate\Support\Collection<string, int>
+     * @return Collection<string, int>
      */
     public function statusCounts(User $user)
     {
