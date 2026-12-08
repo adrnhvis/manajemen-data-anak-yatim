@@ -22,7 +22,7 @@ class WorkflowMetricsService
     /**
      * @return array{rows: list<array<string, mixed>>, villages_total: int, without_history: int}
      */
-    public function villageMetrics(?int $year = null): array
+    public function villageMetrics(?int $year = null, bool $finalOnly = false): array
     {
         $villages = Village::query()->with('district:id,name')->get(['id', 'name', 'district_id'])->keyBy('id');
 
@@ -36,6 +36,11 @@ class WorkflowMetricsService
             ->join('addresses', 'addresses.id', '=', 'children.address_id')
             ->whereNull('children.deleted_at')
             ->when($year, fn ($q) => $q->where('applications.period_year', $year))
+            // Indikator hasil akhir hanya memakai pengajuan yang sudah mendapat keputusan final.
+            ->when($finalOnly, fn ($q) => $q->whereIn('applications.status', [
+                ApplicationStatus::VERIFIED->value,
+                ApplicationStatus::REJECTED->value,
+            ]))
             ->with(['workflowHistories' => fn ($q) => $q->orderBy('acted_at')->orderBy('id')])
             ->chunkById(500, function ($applications) use (&$acc, &$withoutHistory) {
                 foreach ($applications as $application) {
