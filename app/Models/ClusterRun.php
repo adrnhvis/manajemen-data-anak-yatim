@@ -5,11 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'period_year', 'is_simulation', 'k', 'silhouette', 'quality', 'inertia', 'n_clustered', 'n_excluded',
-    'n_without_applications', 'min_applications', 'feature_names', 'centroids', 'k_scores',
+    'user_id', 'period_year', 'is_simulation', 'k', 'silhouette', 'quality', 'inertia', 'n_clustered', 'n_excluded',
+    'n_without_applications', 'min_applications', 'random_seed', 'algorithm_version', 'feature_configuration',
+    'feature_names', 'centroids', 'k_scores',
 ])]
 class ClusterRun extends Model
 {
@@ -21,6 +23,8 @@ class ClusterRun extends Model
             'is_simulation' => 'boolean',
             'silhouette' => 'float',
             'inertia' => 'float',
+            'random_seed' => 'integer',
+            'feature_configuration' => 'array',
             'feature_names' => 'array',
             'centroids' => 'array',
             'k_scores' => 'array',
@@ -35,6 +39,11 @@ class ClusterRun extends Model
     public function results(): HasMany
     {
         return $this->hasMany(ClusterResult::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function qualityLabel(): string
